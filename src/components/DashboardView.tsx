@@ -60,7 +60,7 @@ export const DashboardView: React.FC<Props> = ({
   const overallPercentage = Math.min(100, Math.round((totalCompleted / totalSubtopicsPossible) * 100));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-in fade-in duration-300">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-7 animate-in fade-in duration-300">
       {/* Hero & Progress Tracker Bento */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left: Ecosystem Hero Welcome (7 Cols) */}
@@ -181,13 +181,223 @@ export const DashboardView: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Achievement Board & SPM Hall of Fame Section */}
-      <div id="achievement-board-section">
-        <AchievementBoard
-          userProgress={userProgress}
-          currentUser={currentUser}
-          onOpenAdminDashboard={onOpenAdminDashboard}
-        />
+      {/* Account Tier & Access Privilege Notice (Directly under Hero for clear status) */}
+      {isAdmin ? (
+        <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-purple-500/15 via-indigo-500/15 to-purple-500/15 border border-purple-300/80 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-indigo-700 text-white flex items-center justify-center font-bold shrink-0 shadow-sm shadow-purple-500/30">
+              <Sparkles className="w-5 h-5 text-amber-300" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-black text-purple-950 uppercase tracking-wider">
+                  👑 Panel Pentadbir Utama (Cikgu Hafreez)
+                </span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-300">
+                  Akses Penuh Pentadbir
+                </span>
+              </div>
+              <p className="text-xs text-purple-950/90 mt-0.5 leading-relaxed">
+                Selamat kembali, Cikgu Hafreez! Anda boleh memantau data pendaftaran murid, menjana kod akses khas VIP, atau memberi akses terus tanpa kod.
+              </p>
+            </div>
+          </div>
+
+          {onOpenAdminDashboard && (
+            <button
+              type="button"
+              onClick={onOpenAdminDashboard}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-indigo-700 hover:opacity-95 text-white font-extrabold text-xs shadow-md shadow-purple-500/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              <span>Buka Dashboard Pentadbir</span>
+            </button>
+          )}
+        </div>
+      ) : !currentUser?.isPremium ? (
+        <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 border border-amber-300/80 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center font-bold shrink-0 shadow-sm shadow-amber-500/30">
+              <KeyRound className="w-5 h-5 text-amber-100" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-black text-amber-950 uppercase tracking-wider">
+                  {currentUser ? 'Akaun Google Percuma' : 'Mod Teroka (Pelawat)'}
+                </span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                  {currentUser ? '4 Bab Terbuka' : 'Teroka Percuma'}
+                </span>
+              </div>
+              <p className="text-xs text-amber-900/90 mt-0.5 leading-relaxed">
+                {currentUser
+                  ? 'Anda sedang mengakses T4 Bab 1, 2, 8 & T5 Bab 5 serta 2 kali percubaan Exam Mode. Tebus Kod Akses Khas untuk membuka semua 13 bab tanpa had.'
+                  : 'Anda boleh scroll dan meneroka web app ini secara bebas. Sila log masuk dengan akaun Google anda untuk mula membaca, mengumpul XP dan mencuba Exam Mode.'}
+              </p>
+            </div>
+          </div>
+
+          {!currentUser ? (
+            <button
+              type="button"
+              onClick={onOpenLoginModal}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 active:scale-98 text-white font-extrabold text-xs shadow-md shadow-sky-500/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+            >
+              <User className="w-3.5 h-3.5" />
+              <span>Log Masuk Google Percuma</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpenAccessModal(undefined, 'manual')}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-98 text-white font-extrabold text-xs shadow-md shadow-amber-500/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+              <span>Tebus Kod Akses VIP</span>
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="p-3.5 sm:p-4 rounded-3xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-sky-500/10 border border-emerald-300/80 backdrop-blur-md flex items-center justify-between gap-3 shadow-2xs">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
+              <Sparkles className="w-4 h-4 text-emerald-200" />
+            </div>
+            <div>
+              <span className="text-xs font-black text-emerald-950">
+                Akses Penuh VIP Aktif
+              </span>
+              <span className="text-[11px] text-emerald-800 ml-2 hidden sm:inline">
+                Semua 13 Bab & Exam Mode Tanpa Had diaktifkan sepenuhnya untuk akaun anda.
+              </span>
+            </div>
+          </div>
+          <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0">
+            ⭐ 13/13 Bab Dibuka
+          </span>
+        </div>
+      )}
+
+      {/* Chapter Selection Tab Switcher, Layout Toggle & Carousel View */}
+      <div className="space-y-5">
+        {/* Navigation & Controls Header */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+          {/* Tingkatan Switcher - Liquid Glass Design */}
+          <div className="flex items-center gap-3">
+            <div className="flex liquid-glass-capsule p-1.5 rounded-full">
+              <button
+                onClick={() => setActiveFormTab('T4')}
+                className={`px-5 py-2 rounded-full text-xs font-black transition-all flex items-center gap-2 cursor-pointer ${
+                  activeFormTab === 'T4'
+                    ? 'liquid-glass-pill-sky text-white'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                }`}
+              >
+                <span>Tingkatan 4</span>
+                <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono ${
+                  activeFormTab === 'T4' ? 'bg-white/25 text-white' : 'bg-slate-200/80 text-slate-700'
+                }`}>
+                  8 Bab
+                </span>
+              </button>
+
+              <button
+                onClick={() => setActiveFormTab('T5')}
+                className={`px-5 py-2 rounded-full text-xs font-black transition-all flex items-center gap-2 cursor-pointer ${
+                  activeFormTab === 'T5'
+                    ? 'liquid-glass-pill-indigo text-white'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                }`}
+              >
+                <span>Tingkatan 5</span>
+                <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono ${
+                  activeFormTab === 'T5' ? 'bg-white/25 text-white' : 'bg-slate-200/80 text-slate-700'
+                }`}>
+                  5 Bab
+                </span>
+              </button>
+            </div>
+
+            <div className="text-xs text-slate-500 hidden md:block">
+              {activeFormTab === 'T4' ? (
+                <span className="flex items-center gap-1.5 liquid-glass-pill px-3 py-1 rounded-full text-sky-900 font-semibold text-xs">
+                  <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
+                  Silibus DSKP Tingkatan 4
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5 liquid-glass-pill px-3 py-1 rounded-full text-indigo-950 font-semibold text-xs">
+                  <span className="w-2 h-2 rounded-full bg-indigo-600 animate-pulse" />
+                  Silibus DSKP Tingkatan 5
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* View Mode Switcher */}
+          <div className="flex items-center gap-1 liquid-glass-capsule p-1 rounded-full">
+            <button
+              onClick={() => setViewMode('carousel')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
+                viewMode === 'carousel'
+                  ? 'liquid-glass-pill text-slate-900'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+              }`}
+              title="Paparan Leret Melintang"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Leret</span>
+            </button>
+
+            <button
+              onClick={() => setViewMode('grid')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'liquid-glass-pill text-slate-900'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+              }`}
+              title="Paparan Grid Komprehensif"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Grid Bento</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Display Content: Carousel vs Grid */}
+        {viewMode === 'carousel' ? (
+          <div className="animate-in fade-in duration-300">
+            <ChapterCarousel
+              chapters={filteredChapters}
+              completedSubtopics={userProgress.completedSubtopics}
+              onOpenChapter={onOpenChapter}
+              onOpenExpressNote={onOpenExpressNote}
+              form={activeFormTab}
+              isChapterLocked={(id) => !isChapterAccessible(id, currentUser)}
+              onOpenAccessModal={(meta) => onOpenAccessModal(meta, 'chapter')}
+            />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-300">
+            {filteredChapters.map((meta) => {
+              const completedCount = userProgress.completedSubtopics.filter((id) =>
+                id.startsWith(`${meta.id}-`)
+              ).length;
+              const isLocked = !isChapterAccessible(meta.id, currentUser);
+
+              return (
+                <ChapterBentoCard
+                  key={meta.id}
+                  meta={meta}
+                  completedSubtopicsCount={completedCount}
+                  onOpenChapter={onOpenChapter}
+                  onOpenExpressNote={onOpenExpressNote}
+                  isLocked={isLocked}
+                  onOpenAccessModal={(m) => onOpenAccessModal(m, 'chapter')}
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Bar Rujukan Pantas Peperiksaan (Quick Reference Buttons) */}
@@ -314,223 +524,13 @@ export const DashboardView: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Account Tier & Access Privilege Notice */}
-      {isAdmin ? (
-        <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-purple-500/15 via-indigo-500/15 to-purple-500/15 border border-purple-300/80 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
-          <div className="flex items-start sm:items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-indigo-700 text-white flex items-center justify-center font-bold shrink-0 shadow-sm shadow-purple-500/30">
-              <Sparkles className="w-5 h-5 text-amber-300" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-purple-950 uppercase tracking-wider">
-                  👑 Panel Pentadbir Utama (Cikgu Hafreez)
-                </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-300">
-                  Akses Penuh Pentadbir
-                </span>
-              </div>
-              <p className="text-xs text-purple-950/90 mt-0.5 leading-relaxed">
-                Selamat kembali, Cikgu Hafreez! Anda boleh memantau data pendaftaran murid, menjana kod akses khas VIP, dan menyemak semua kandungan secara menyeluruh.
-              </p>
-            </div>
-          </div>
-
-          {onOpenAdminDashboard && (
-            <button
-              type="button"
-              onClick={onOpenAdminDashboard}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-indigo-700 hover:opacity-95 text-white font-extrabold text-xs shadow-md shadow-purple-500/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>Buka Dashboard Pentadbir</span>
-            </button>
-          )}
-        </div>
-      ) : !currentUser?.isPremium ? (
-        <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 border border-amber-300/80 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
-          <div className="flex items-start sm:items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center font-bold shrink-0 shadow-sm shadow-amber-500/30">
-              <KeyRound className="w-5 h-5 text-amber-100" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-amber-950 uppercase tracking-wider">
-                  {currentUser ? 'Akaun Google Percuma' : 'Mod Teroka (Pelawat)'}
-                </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                  {currentUser ? '4 Bab Terbuka' : 'Teroka Percuma'}
-                </span>
-              </div>
-              <p className="text-xs text-amber-900/90 mt-0.5 leading-relaxed">
-                {currentUser
-                  ? 'Anda sedang mengakses T4 Bab 1, 2, 8 & T5 Bab 5 serta 2 kali percubaan Exam Mode. Kalau berpuas hati, tebus Kod Akses Khas untuk membuka semua 13 bab tanpa had.'
-                  : 'Anda boleh scroll dan meneroka web app ini secara bebas. Sila log masuk dengan akaun Google anda untuk mula membaca 4 topik percuma, mengumpul XP dan mencuba Exam Mode.'}
-              </p>
-            </div>
-          </div>
-
-          {!currentUser ? (
-            <button
-              type="button"
-              onClick={onOpenLoginModal}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 active:scale-98 text-white font-extrabold text-xs shadow-md shadow-sky-500/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>Log Masuk Google Percuma</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onOpenAccessModal(undefined, 'manual')}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-98 text-white font-extrabold text-xs shadow-md shadow-amber-500/25 flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-              <span>Tebus Kod Akses VIP</span>
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="p-3.5 sm:p-4 rounded-3xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-sky-500/10 border border-emerald-300/80 backdrop-blur-md flex items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
-              <Sparkles className="w-4 h-4 text-emerald-200" />
-            </div>
-            <div>
-              <span className="text-xs font-black text-emerald-950">
-                Akses Penuh VIP Aktif
-              </span>
-              <span className="text-[11px] text-emerald-800 ml-2 hidden sm:inline">
-                Semua 13 Bab & Exam Mode Tanpa Had diaktifkan sepenuhnya untuk akaun anda.
-              </span>
-            </div>
-          </div>
-          <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-            ⭐ 13/13 Bab Dibuka
-          </span>
-        </div>
-      )}
-
-      {/* Chapter Selection Tab Switcher, Layout Toggle & Carousel View */}
-      <div className="space-y-6 pt-2">
-        {/* Navigation & Controls Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
-          {/* Tingkatan Switcher - Liquid Glass Design */}
-          <div className="flex items-center gap-3">
-            <div className="flex liquid-glass-capsule p-1.5 rounded-full">
-              <button
-                onClick={() => setActiveFormTab('T4')}
-                className={`px-5 py-2 rounded-full text-xs font-black transition-all flex items-center gap-2 cursor-pointer ${
-                  activeFormTab === 'T4'
-                    ? 'liquid-glass-pill-sky text-white'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-                }`}
-              >
-                <span>Tingkatan 4</span>
-                <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono ${
-                  activeFormTab === 'T4' ? 'bg-white/25 text-white' : 'bg-slate-200/80 text-slate-700'
-                }`}>
-                  8 Bab
-                </span>
-              </button>
-
-              <button
-                onClick={() => setActiveFormTab('T5')}
-                className={`px-5 py-2 rounded-full text-xs font-black transition-all flex items-center gap-2 cursor-pointer ${
-                  activeFormTab === 'T5'
-                    ? 'liquid-glass-pill-indigo text-white'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-                }`}
-              >
-                <span>Tingkatan 5</span>
-                <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono ${
-                  activeFormTab === 'T5' ? 'bg-white/25 text-white' : 'bg-slate-200/80 text-slate-700'
-                }`}>
-                  5 Bab
-                </span>
-              </button>
-            </div>
-
-            <div className="text-xs text-slate-500 hidden md:block">
-              {activeFormTab === 'T4' ? (
-                <span className="flex items-center gap-1.5 liquid-glass-pill px-3 py-1 rounded-full text-sky-900 font-semibold text-xs">
-                  <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
-                  Silibus DSKP Tingkatan 4
-                </span>
-              ) : (
-                <span className="flex items-center gap-1.5 liquid-glass-pill px-3 py-1 rounded-full text-indigo-950 font-semibold text-xs">
-                  <span className="w-2 h-2 rounded-full bg-indigo-600 animate-pulse" />
-                  Silibus DSKP Tingkatan 5
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* View Mode Switcher */}
-          <div className="flex items-center gap-1 liquid-glass-capsule p-1 rounded-full">
-            <button
-              onClick={() => setViewMode('carousel')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
-                viewMode === 'carousel'
-                  ? 'liquid-glass-pill text-slate-900'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-              }`}
-              title="Paparan Leret Melintang"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>Leret</span>
-            </button>
-
-            <button
-              onClick={() => setViewMode('grid')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'liquid-glass-pill text-slate-900'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-              }`}
-              title="Paparan Grid Komprehensif"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>Grid Bento</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Display Content: Carousel vs Grid */}
-        {viewMode === 'carousel' ? (
-          <div className="animate-in fade-in duration-300">
-            <ChapterCarousel
-              chapters={filteredChapters}
-              completedSubtopics={userProgress.completedSubtopics}
-              onOpenChapter={onOpenChapter}
-              onOpenExpressNote={onOpenExpressNote}
-              form={activeFormTab}
-              isChapterLocked={(id) => !isChapterAccessible(id, currentUser)}
-              onOpenAccessModal={(meta) => onOpenAccessModal(meta, 'chapter')}
-            />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-300">
-            {filteredChapters.map((meta) => {
-              const completedCount = userProgress.completedSubtopics.filter((id) =>
-                id.startsWith(`${meta.id}-`)
-              ).length;
-              const isLocked = !isChapterAccessible(meta.id, currentUser);
-
-              return (
-                <ChapterBentoCard
-                  key={meta.id}
-                  meta={meta}
-                  completedSubtopicsCount={completedCount}
-                  onOpenChapter={onOpenChapter}
-                  onOpenExpressNote={onOpenExpressNote}
-                  isLocked={isLocked}
-                  onOpenAccessModal={(m) => onOpenAccessModal(m, 'chapter')}
-                />
-              );
-            })}
-          </div>
-        )}
+      {/* Achievement Board & Ranking Kimia Cikgu Hafreez */}
+      <div id="achievement-board-section">
+        <AchievementBoard
+          userProgress={userProgress}
+          currentUser={currentUser}
+          onOpenAdminDashboard={onOpenAdminDashboard}
+        />
       </div>
     </div>
   );

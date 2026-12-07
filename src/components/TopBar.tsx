@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   ChevronDown,
   Compass,
+  MessageSquareQuote,
 } from 'lucide-react';
 import { Chapter } from '../types/nota';
 import { GoogleUser } from '../types/auth';
@@ -27,6 +28,7 @@ interface Props {
   onOpenSearch: () => void;
   onOpenExamMode?: () => void;
   onOpenUserGuide?: () => void;
+  onOpenFeedback?: () => void;
   currentUser: GoogleUser | null;
   onOpenLoginModal: () => void;
   onOpenAccessModal: () => void;
@@ -42,6 +44,7 @@ export const TopBar: React.FC<Props> = ({
   onOpenSearch,
   onOpenExamMode,
   onOpenUserGuide,
+  onOpenFeedback,
   currentUser,
   onOpenLoginModal,
   onOpenAccessModal,
@@ -72,7 +75,7 @@ export const TopBar: React.FC<Props> = ({
             onClick={onGoHome}
             className="flex items-center gap-2.5 sm:gap-3 text-left group focus:outline-none shrink-0"
           >
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl overflow-hidden shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform shrink-0 border border-amber-400/40 bg-slate-900">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl overflow-hidden shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform shrink-0 border border-amber-400/40 bg-slate-900">
               <img
                 src="/logo-notakimia.png"
                 alt="Logo Nota Kimia SPM Cikgu Hafreez"
@@ -80,11 +83,11 @@ export const TopBar: React.FC<Props> = ({
                 loading="eager"
               />
             </div>
-            <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
-              <span className="font-black text-slate-900 tracking-tight text-lg sm:text-2xl md:text-3xl leading-tight sm:leading-none">
+            <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-1.5">
+              <span className="font-black text-slate-900 tracking-tight text-base sm:text-xl lg:text-2xl leading-tight sm:leading-none whitespace-nowrap">
                 Nota Kimia
               </span>
-              <span className="text-[11px] sm:text-sm md:text-base font-bold text-slate-500 tracking-tight whitespace-nowrap">
+              <span className="hidden xl:inline text-xs font-bold text-slate-500 tracking-tight whitespace-nowrap">
                 by Cikgu Hafreez
               </span>
             </div>
@@ -117,33 +120,46 @@ export const TopBar: React.FC<Props> = ({
         </div>
 
         {/* Center: Global Search Bar */}
-        <div className="flex-1 min-w-[120px] max-w-md mx-1 sm:mx-2">
+        <div className="flex-1 min-w-[130px] max-w-sm mx-1">
           <button
             onClick={onOpenSearch}
             className="w-full flex items-center justify-between px-3.5 py-2 text-xs text-slate-500 hover:text-slate-800 rounded-full liquid-glass-capsule hover:bg-white/90 transition-all group cursor-pointer"
           >
             <div className="flex items-center gap-2 truncate">
               <Search className="w-4 h-4 text-slate-400 group-hover:text-sky-600 transition-colors shrink-0" />
-              <span className="truncate">Cari topik, warna mendakan, formula, ion...</span>
+              <span className="truncate">Cari topik, ion, formula...</span>
             </div>
-            <kbd className="hidden md:inline-flex items-center px-2 py-0.5 text-[10px] font-semibold text-slate-500 bg-white/80 rounded-full border border-slate-200/80 shadow-2xs">
+            <kbd className="hidden lg:inline-flex items-center px-2 py-0.5 text-[10px] font-semibold text-slate-500 bg-white/80 rounded-full border border-slate-200/80 shadow-2xs shrink-0 ml-1">
               ⌘K
             </kbd>
           </button>
         </div>
 
-        {/* Right: Ecosystem, Contact & User Authentication */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        {/* Right: Ecosystem, Feedback & User Authentication */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Panduan Penggunaan Liquid Glass Pill */}
           {onOpenUserGuide && (
             <button
               type="button"
               onClick={onOpenUserGuide}
-              className="liquid-glass-pill flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold text-slate-800 cursor-pointer"
+              className="liquid-glass-pill flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold text-slate-800 cursor-pointer whitespace-nowrap"
               title="Panduan Navigasi & Penggunaan Web App"
             >
-              <Compass className="w-3.5 h-3.5 text-sky-600" />
-              <span className="hidden md:inline">Panduan</span>
+              <Compass className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+              <span className="hidden lg:inline">Panduan</span>
+            </button>
+          )}
+
+          {/* Maklum Balas Liquid Glass Pill */}
+          {onOpenFeedback && (
+            <button
+              type="button"
+              onClick={onOpenFeedback}
+              className="liquid-glass-pill flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold text-slate-800 cursor-pointer whitespace-nowrap"
+              title="Hantar Maklum Balas ke Google Sheet & Telegram Cikgu Hafreez"
+            >
+              <MessageSquareQuote className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+              <span className="hidden md:inline">Maklum Balas</span>
             </button>
           )}
 
@@ -151,10 +167,10 @@ export const TopBar: React.FC<Props> = ({
             <button
               type="button"
               onClick={onOpenExamMode}
-              className="liquid-glass-pill-amber flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-black cursor-pointer select-none"
+              className="liquid-glass-pill-amber flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-black cursor-pointer select-none whitespace-nowrap"
               title="Uji Kefahaman dalam Mod Peperiksaan (10 Soalan Rawak)"
             >
-              <Trophy className="w-3.5 h-3.5 text-amber-100" />
+              <Trophy className="w-3.5 h-3.5 text-amber-100 shrink-0" />
               <span className="hidden sm:inline">Exam Mode</span>
             </button>
           )}
@@ -163,11 +179,11 @@ export const TopBar: React.FC<Props> = ({
             href="https://simulasikimia.cikguhafreez.my/"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full liquid-glass-pill-sky text-white text-xs font-bold transition-all"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full liquid-glass-pill-sky text-white text-xs font-bold transition-all whitespace-nowrap"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-            <span className="hidden md:inline">Simulasi Kimia</span>
-            <ExternalLink className="w-3 h-3 text-white/80" />
+            <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse shrink-0" />
+            <span className="hidden lg:inline">Simulasi Kimia</span>
+            <ExternalLink className="w-3 h-3 text-white/80 shrink-0" />
           </a>
 
           {/* Admin Dashboard Quick Button */}
@@ -175,11 +191,11 @@ export const TopBar: React.FC<Props> = ({
             <button
               type="button"
               onClick={onOpenAdminDashboard}
-              className="liquid-glass-pill-purple flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-black cursor-pointer"
+              className="liquid-glass-pill-purple flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-black cursor-pointer whitespace-nowrap"
               title="Buka Panel Kawalan Pentadbir Cikgu Hafreez"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span className="hidden sm:inline">Dashboard Admin</span>
+              <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+              <span className="hidden sm:inline">Admin</span>
             </button>
           )}
 

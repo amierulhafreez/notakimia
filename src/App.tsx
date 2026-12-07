@@ -15,7 +15,8 @@ import { GoogleLoginModal } from './components/modals/GoogleLoginModal';
 import { AccessCodeModal } from './components/modals/AccessCodeModal';
 import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
 import { UserGuideModal } from './components/modals/UserGuideModal';
-import { Send, MessageCircle, Sparkles } from 'lucide-react';
+import { FeedbackModal } from './components/modals/FeedbackModal';
+import { Send, MessageCircle, Sparkles, MessageSquareQuote } from 'lucide-react';
 import { ExamMode } from './data/examQuestions';
 import {
   getInitialProgress,
@@ -66,6 +67,7 @@ export const App: React.FC = () => {
   // Quick Reference & Feature Modals state
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [userGuideOpen, setUserGuideOpen] = useState(false);
+  const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
   const [activeQuickRef, setActiveQuickRef] = useState<'periodic' | 'electrode' | 'ion' | 'formula' | null>(null);
   const [activeSimulationId, setActiveSimulationId] = useState<string | null>(null);
   const [activeExpressChapterId, setActiveExpressChapterId] = useState<string | null>(null);
@@ -147,6 +149,7 @@ export const App: React.FC = () => {
       if (e.key === 'Escape') {
         setSearchModalOpen(false);
         setUserGuideOpen(false);
+        setFeedbackModalOpen(false);
         setActiveQuickRef(null);
         setActiveSimulationId(null);
         setActiveExpressChapterId(null);
@@ -361,6 +364,7 @@ export const App: React.FC = () => {
         onOpenSearch={() => setSearchModalOpen(true)}
         onOpenExamMode={() => handleOpenExamMode('ALL')}
         onOpenUserGuide={() => setUserGuideOpen(true)}
+        onOpenFeedback={() => setFeedbackModalOpen(true)}
         currentUser={currentUser}
         onOpenLoginModal={() => {
           setLoginTriggerReason('Log masuk dengan akaun Google anda untuk mula membaca topik percuma, mengumpul XP, dan membuka lencana.');
@@ -405,7 +409,15 @@ export const App: React.FC = () => {
       {/* Footer */}
       <footer className="border-t border-slate-200/80 bg-white/70 backdrop-blur-md py-6 mt-12 text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-4 space-y-2">
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-slate-700">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs font-semibold text-slate-700">
+            <button
+              type="button"
+              onClick={() => setFeedbackModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-pill text-indigo-700 hover:text-indigo-900 font-bold cursor-pointer"
+            >
+              <MessageSquareQuote className="w-3.5 h-3.5" /> Borang Maklum Balas
+            </button>
+            <span>•</span>
             <a href="https://simulasikimia.cikguhafreez.my/" target="_blank" rel="noopener noreferrer" className="hover:text-sky-600 transition-colors">
               Simulasi Kimia Maya
             </a>
@@ -482,6 +494,13 @@ export const App: React.FC = () => {
         onOpenSearch={() => setSearchModalOpen(true)}
         onOpenExamMode={() => handleOpenExamMode('ALL')}
         onOpenQuickRef={(ref) => setActiveQuickRef(ref)}
+      />
+
+      {/* Feedback Modal (Records to Google Sheet + Telegram) */}
+      <FeedbackModal
+        isOpen={feedbackModalOpen}
+        onClose={() => setFeedbackModalOpen(false)}
+        currentUser={currentUser}
       />
 
       {/* Quick Reference Modals */}
