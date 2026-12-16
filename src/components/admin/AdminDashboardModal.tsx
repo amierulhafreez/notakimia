@@ -38,6 +38,8 @@ import {
   deleteGeneratedCodeRemote,
   grantDirectVipAccessRemote,
   revokeDirectVipAccessRemote,
+  syncAkademiKimiaVipForAdmin,
+  checkAkademiKimiaVip,
   subscribeAuthState,
   auth,
 } from '../../services/firebase';
@@ -82,13 +84,22 @@ export const AdminDashboardModal: React.FC<Props> = ({
   const [filterTier, setFilterTier] = useState<'all' | 'premium' | 'free'>('all');
   const [filterState, setFilterState] = useState<string>('all');
   const [isLoadingRemote, setIsLoadingRemote] = useState(false);
+  const [akademiCheckEmail, setAkademiCheckEmail] = useState('');
+  const [akademiCheckResult, setAkademiCheckResult] = useState<{
+    email: string;
+    isVip: boolean;
+    note?: string;
+    studentId?: string;
+    inNotaKimia: boolean;
+  } | null>(null);
+  const [isCheckingAkademi, setIsCheckingAkademi] = useState(false);
 
   const refreshData = async () => {
     // 1. Instant local load
     setCodes(getAdminGeneratedCodes());
     setStudents(getAllRegisteredStudents());
 
-    // 2. Remote Firestore sync
+    // 2. Remote Firestore sync + Auto-sync Akademi Kimia Siri 01 Full VIP
     setIsLoadingRemote(true);
     try {
       const [remoteStudents, remoteCodes] = await Promise.all([
@@ -97,6 +108,9 @@ export const AdminDashboardModal: React.FC<Props> = ({
       ]);
       setStudents(remoteStudents);
       setCodes(remoteCodes);
+
+      const syncedWithAkademi = await syncAkademiKimiaVipForAdmin(remoteStudents);
+      setStudents(syncedWithAkademi);
     } catch (err) {
       console.warn('Sync error:', err);
     } finally {
@@ -209,6 +223,27 @@ export const AdminDashboardModal: React.FC<Props> = ({
     }
     await revokeDirectVipAccessRemote(student);
     refreshData();
+  };
+
+  // Handle Manual Akademi Kimia Siri 01 VIP Check
+  const handleCheckAkademiEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = akademiCheckEmail.trim().toLowerCase();
+    if (!clean) return;
+    setIsCheckingAkademi(true);
+    const res = await checkAkademiKimiaVip(clean);
+    const existsInNota = students.some((s) => s.email.toLowerCase().trim() === clean);
+    setAkademiCheckResult({
+      email: clean,
+      isVip: res.isVip,
+      note: res.note,
+      studentId: res.studentId,
+      inNotaKimia: existsInNota,
+    });
+    setIsCheckingAkademi(false);
+    if (res.isVip && existsInNota) {
+      refreshData();
+    }
   };
 
   // Handle Delete Code
@@ -795,6 +830,61 @@ export const AdminDashboardModal: React.FC<Props> = ({
               </div>
             </div>
 
+            {/* Akademi Kimia Siri 01 VIP Auto-Sync Info & Quick Checker */}
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-sky-50 via-indigo-50/70 to-sky-50 border border-sky-200/90 space-y-2.5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                <div className="text-xs text-sky-950">
+                  <div className="font-black flex items-center gap-1.5">
+                    <GraduationCap className="w-4 h-4 text-sky-600 shrink-0" />
+                    <span>Integrasi VIP Akademi Kimia (Pakej Penuh Siri 01)</span>
+                  </div>
+                  <p className="text-[11px] text-sky-800 mt-0.5 leading-relaxed">
+                    Pelajar Siri 01 (Sesi Penuh) yang sudah log masuk ke Nota Kimia akan disegerak automatik sebagai <b>VIP Akademi Kimia</b>. Pelajar yang belum pernah membuka Nota Kimia akan mendapat status VIP secara automatik sebaik sahaja mereka log masuk Google kali pertama.
+                  </p>
+                </div>
+
+                <form onSubmit={handleCheckAkademiEmail} className="flex items-center gap-1.5 shrink-0">
+                  <input
+                    type="email"
+                    value={akademiCheckEmail}
+                    onChange={(e) => setAkademiCheckEmail(e.target.value)}
+                    placeholder="Semak emel Akademi..."
+                    className="w-48 sm:w-56 px-3 py-1.5 bg-white border border-sky-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isCheckingAkademi}
+                    className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer transition-all disabled:opacity-60 whitespace-nowrap"
+                  >
+                    {isCheckingAkademi ? 'Menyemak...' : 'Semak VIP'}
+                  </button>
+                </form>
+              </div>
+
+              {akademiCheckResult && (
+                <div
+                  className={`p-2.5 rounded-xl text-[11px] font-semibold border ${
+                    akademiCheckResult.isVip
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : 'bg-slate-50 border-slate-200 text-slate-700'
+                  }`}
+                >
+                  {akademiCheckResult.isVip ? (
+                    <span>
+                      ✅ <b>{akademiCheckResult.email}</b> layak VIP Akademi Kimia ({akademiCheckResult.note || 'Pakej Penuh Siri 01'}).{' '}
+                      {akademiCheckResult.inNotaKimia
+                        ? 'Rekod dalam Nota Kimia telah dikemas kini kepada VIP!'
+                        : 'Pelajar ini belum pernah log masuk ke Nota Kimia; status VIP akan aktif automatik sebaik sahaja beliau log masuk Google di Nota Kimia.'}
+                    </span>
+                  ) : (
+                    <span>
+                      ℹ️ Emel <b>{akademiCheckResult.email}</b> tidak ditemui sebagai Pakej Penuh Siri 01 aktif di Akademi Kimia.
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
             {/* Search & Actions Bar */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
@@ -1007,10 +1097,17 @@ export const AdminDashboardModal: React.FC<Props> = ({
                               </span>
                             ) : st.isPremium ? (
                               <div className="space-y-0.5">
-                                <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-                                  <Zap className="w-2.5 h-2.5 text-emerald-600" />
-                                  <span>Akses Terus Admin</span>
-                                </span>
+                                {st.directGrantedBy === 'akademikimia.cikguhafreez.my' ? (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-sky-900 bg-sky-100 border border-sky-300 px-2 py-0.5 rounded-md">
+                                    <GraduationCap className="w-3 h-3 text-sky-600" />
+                                    <span>VIP Akademi Kimia</span>
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                                    <Zap className="w-2.5 h-2.5 text-emerald-600" />
+                                    <span>Akses Terus Admin</span>
+                                  </span>
+                                )}
                                 {st.directGrantNote && (
                                   <div className="text-[10px] text-slate-600 max-w-[180px] truncate" title={st.directGrantNote}>
                                     Catatan: {st.directGrantNote}

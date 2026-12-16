@@ -62,7 +62,7 @@ function stripUndefined<T extends Record<string, any>>(obj: T): Record<string, a
 /**
  * Check if a student's Gmail qualifies for free VIP Access via Akademi Kimia (Full Siri 01 Active)
  */
-async function checkAkademiKimiaVip(email: string): Promise<{ isVip: boolean; note?: string }> {
+export async function checkAkademiKimiaVip(email: string): Promise<{ isVip: boolean; note?: string; studentId?: string }> {
   try {
     const clean = email.toLowerCase().trim();
     if (!clean || !clean.includes('@')) return { isVip: false };
@@ -70,8 +70,8 @@ async function checkAkademiKimiaVip(email: string): Promise<{ isVip: boolean; no
       `https://akademikimia.cikguhafreez.my/api/sheets?action=check-vip&email=${encodeURIComponent(clean)}`
     );
     if (!res.ok) return { isVip: false };
-    const data = (await res.json()) as { isVip?: boolean; note?: string };
-    return { isVip: Boolean(data.isVip), note: data.note };
+    const data = (await res.json()) as { isVip?: boolean; note?: string; studentId?: string };
+    return { isVip: Boolean(data.isVip), note: data.note, studentId: data.studentId };
   } catch {
     return { isVip: false };
   }
@@ -473,6 +473,64 @@ export async function fetchAllStudentsRemote(): Promise<GoogleUser[]> {
   return Object.values(studentsMap)
     .filter((u) => u.role !== 'admin' && !isAdminEmail(u.email))
     .sort((a, b) => (b.lastLoginAt || b.createdAt || 0) - (a.lastLoginAt || a.createdAt || 0));
+}
+
+/**
+ * Admin: Cross-check non-VIP students in Nota Kimia against Akademi Kimia (Full Siri 01 Active)
+ * and auto-upgrade qualifying students in Firestore so they appear immediately in Admin Dashboard.
+ */
+export async function syncAkademiKimiaVipForAdmin(students: GoogleUser[]): Promise<GoogleUser[]> {
+  if (!auth.currentUser || !isAdminEmail(auth.currentUser.email || '')) {
+    return students;
+  }
+
+  const nonVipStudents = students.filter((s) => !s.isPremium && s.email);
+  if (nonVipStudents.length === 0) return students;
+
+  const updatedMap = new Map<string, GoogleUser>();
+  students.forEach((s) => updatedMap.set(s.email.toLowerCase().trim(), s));
+
+  const results = await Promise.allSettled(
+    nonVipStudents.map(async (student) => {
+      const check = await checkAkademiKimiaVip(student.email);
+      if (!check.isVip) return null;
+
+      const note = check.note || 'VIP Percuma — Pakej Penuh Siri 01 Akademi Kimia';
+      const now = Date.now();
+      const upgraded: GoogleUser = {
+        ...student,
+        isPremium: true,
+        directGrantNote: note,
+        directGrantedAt: now,
+        directGrantedBy: 'akademikimia.cikguhafreez.my',
+      };
+
+      const docId = student.id || student.email.toLowerCase().trim();
+      await setDoc(
+        doc(db, 'nota_kimia_users', docId),
+        stripUndefined({
+          isPremium: true,
+          directGrantNote: note,
+          directGrantedAt: now,
+          directGrantedBy: 'akademikimia.cikguhafreez.my',
+        }),
+        { merge: true }
+      ).catch(() => {});
+
+      saveRegisteredProfile(upgraded);
+      return upgraded;
+    })
+  );
+
+  results.forEach((r) => {
+    if (r.status === 'fulfilled' && r.value) {
+      updatedMap.set(r.value.email.toLowerCase().trim(), r.value);
+    }
+  });
+
+  return Array.from(updatedMap.values()).sort(
+    (a, b) => (b.lastLoginAt || b.createdAt || 0) - (a.lastLoginAt || a.createdAt || 0)
+  );
 }
 
 /**
