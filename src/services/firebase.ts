@@ -60,6 +60,24 @@ function stripUndefined<T extends Record<string, any>>(obj: T): Record<string, a
 }
 
 /**
+ * Check if a student's Gmail qualifies for free VIP Access via Akademi Kimia (Full Siri 01 Active)
+ */
+async function checkAkademiKimiaVip(email: string): Promise<{ isVip: boolean; note?: string }> {
+  try {
+    const clean = email.toLowerCase().trim();
+    if (!clean || !clean.includes('@')) return { isVip: false };
+    const res = await fetch(
+      `https://akademikimia.cikguhafreez.my/api/sheets?action=check-vip&email=${encodeURIComponent(clean)}`
+    );
+    if (!res.ok) return { isVip: false };
+    const data = (await res.json()) as { isVip?: boolean; note?: string };
+    return { isVip: Boolean(data.isVip), note: data.note };
+  } catch {
+    return { isVip: false };
+  }
+}
+
+/**
  * Perform real Google Authentication via Firebase signInWithPopup
  */
 export async function loginDenganGoogleReal(): Promise<{
@@ -185,6 +203,17 @@ export async function loginDenganGoogleReal(): Promise<{
     saveProgress(existingProfile.studyProgress, cleanEmail);
   }
 
+  // Auto-grant VIP if student has Active Full Siri 01 in Akademi Kimia
+  if (!resolvedUser.isPremium) {
+    const akademiVip = await checkAkademiKimiaVip(cleanEmail);
+    if (akademiVip.isVip) {
+      resolvedUser.isPremium = true;
+      resolvedUser.directGrantNote = akademiVip.note || 'VIP Percuma — Pakej Penuh Siri 01 Akademi Kimia';
+      resolvedUser.directGrantedAt = Date.now();
+      resolvedUser.directGrantedBy = 'akademikimia.cikguhafreez.my';
+    }
+  }
+
   // Sync to Nota Kimia Firestore & localStorage
   await syncUserProfile(resolvedUser);
   saveCurrentUser(resolvedUser);
@@ -286,6 +315,29 @@ export async function refreshCurrentUserFromRemote(localUser: GoogleUser): Promi
       ...(remote.directGrantedAt !== undefined ? { directGrantedAt: remote.directGrantedAt } : {}),
       ...(remote.directGrantedBy !== undefined ? { directGrantedBy: remote.directGrantedBy } : {}),
     };
+
+    if (!merged.isPremium) {
+      const akademiVip = await checkAkademiKimiaVip(localUser.email);
+      if (akademiVip.isVip) {
+        const note = akademiVip.note || 'VIP Percuma — Pakej Penuh Siri 01 Akademi Kimia';
+        const now = Date.now();
+        merged.isPremium = true;
+        merged.directGrantNote = note;
+        merged.directGrantedAt = now;
+        merged.directGrantedBy = 'akademikimia.cikguhafreez.my';
+        await setDoc(
+          userDocRef,
+          stripUndefined({
+            isPremium: true,
+            directGrantNote: note,
+            directGrantedAt: now,
+            directGrantedBy: 'akademikimia.cikguhafreez.my',
+          }),
+          { merge: true }
+        );
+      }
+    }
+
     if (
       merged.isPremium !== localUser.isPremium ||
       merged.directGrantNote !== localUser.directGrantNote ||
