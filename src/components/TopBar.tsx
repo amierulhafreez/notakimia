@@ -66,16 +66,18 @@ export const TopBar: React.FC<Props> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const isReader = currentView === 'reader';
+
   return (
-    <header className="sticky top-0 z-40 apple-glass border-b border-slate-200/80 transition-all">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+    <header className="sticky top-0 z-40 apple-glass border-b border-slate-200/80 transition-all overflow-x-clip">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
         {/* Left: Brand & Navigation */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             onClick={onGoHome}
-            className="flex items-center gap-2.5 sm:gap-3 text-left group focus:outline-none shrink-0"
+            className="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none shrink-0 cursor-pointer"
           >
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl overflow-hidden shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform shrink-0 border border-amber-400/40 bg-slate-900">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl overflow-hidden shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform shrink-0 border border-amber-400/40 bg-slate-900">
               <img
                 src="/logo-notakimia.png"
                 alt="Logo Nota Kimia SPM Cikgu Hafreez"
@@ -83,70 +85,67 @@ export const TopBar: React.FC<Props> = ({
                 loading="eager"
               />
             </div>
-            <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-1.5">
-              <span className="font-black text-slate-900 tracking-tight text-base sm:text-xl lg:text-2xl leading-tight sm:leading-none whitespace-nowrap">
+            <div className="flex items-baseline gap-1.5">
+              <span className="font-black text-slate-900 tracking-tight text-base sm:text-xl leading-none whitespace-nowrap">
                 Nota Kimia
               </span>
-              <span className="hidden xl:inline text-xs font-bold text-slate-500 tracking-tight whitespace-nowrap">
-                by Cikgu Hafreez
-              </span>
+              {!isReader && (
+                <span className="hidden xl:inline text-xs font-bold text-slate-500 tracking-tight whitespace-nowrap">
+                  by Cikgu Hafreez
+                </span>
+              )}
             </div>
           </button>
 
-          {/* Breadcrumb if in Reader view */}
-          {currentView === 'reader' && activeChapter && (
-            <div className="hidden lg:flex items-center gap-2 pl-3 border-l border-slate-200 text-xs text-slate-500 truncate">
+          {/* Compact Breadcrumb in Reader view */}
+          {isReader && activeChapter && (
+            <div className="hidden md:flex items-center gap-1.5 pl-2.5 border-l border-slate-200 text-xs text-slate-500 shrink-0">
               <button
                 onClick={onGoHome}
-                className="hover:text-slate-800 flex items-center gap-1 transition-colors"
+                className="hover:text-slate-900 flex items-center gap-1 px-2 py-1 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+                title="Kembali ke Dashboard"
               >
                 <Home className="w-3.5 h-3.5" />
-                <span>Dashboard</span>
+                <span className="hidden xl:inline">Dashboard</span>
               </button>
               <ChevronRight className="w-3.5 h-3.5 text-slate-300 shrink-0" />
-              <span className="font-semibold text-slate-700 truncate">
+              <span className="font-bold text-slate-700 whitespace-nowrap">
                 {activeChapter.form} Bab {activeChapter.chapterNumber}
               </span>
-              {activeSubtopicTitle && (
-                <>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-300 shrink-0" />
-                  <span className="text-slate-500 truncate max-w-[180px]">
-                    {activeSubtopicTitle}
-                  </span>
-                </>
-              )}
             </div>
           )}
         </div>
 
         {/* Center: Global Search Bar */}
-        <div className="flex-1 min-w-[130px] max-w-sm mx-1">
+        <div className={`flex-1 min-w-[88px] mx-1 ${isReader ? 'max-w-[220px] xl:max-w-xs' : 'max-w-sm'}`}>
           <button
             onClick={onOpenSearch}
-            className="w-full flex items-center justify-between px-3.5 py-2 text-xs text-slate-500 hover:text-slate-800 rounded-full liquid-glass-capsule hover:bg-white/90 transition-all group cursor-pointer"
+            className="w-full flex items-center justify-between px-3 py-1.5 sm:py-2 text-xs text-slate-500 hover:text-slate-800 rounded-full liquid-glass-capsule hover:bg-white/90 transition-all group cursor-pointer"
+            title="Cari topik, warna mendakan, formula, ion (⌘K)"
           >
-            <div className="flex items-center gap-2 truncate">
-              <Search className="w-4 h-4 text-slate-400 group-hover:text-sky-600 transition-colors shrink-0" />
-              <span className="truncate">Cari topik, ion, formula...</span>
+            <div className="flex items-center gap-1.5 truncate">
+              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 group-hover:text-sky-600 transition-colors shrink-0" />
+              <span className="truncate hidden sm:inline">Cari topik, ion, formula...</span>
+              <span className="truncate sm:hidden">Cari...</span>
             </div>
-            <kbd className="hidden lg:inline-flex items-center px-2 py-0.5 text-[10px] font-semibold text-slate-500 bg-white/80 rounded-full border border-slate-200/80 shadow-2xs shrink-0 ml-1">
+            <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 bg-white/80 rounded-full border border-slate-200/80 shadow-2xs shrink-0 ml-1">
               ⌘K
             </kbd>
           </button>
         </div>
 
         {/* Right: Ecosystem, Feedback & User Authentication */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {/* Panduan Penggunaan Liquid Glass Pill */}
           {onOpenUserGuide && (
             <button
               type="button"
               onClick={onOpenUserGuide}
-              className="liquid-glass-pill flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold text-slate-800 cursor-pointer whitespace-nowrap"
+              className="liquid-glass-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold text-slate-800 cursor-pointer whitespace-nowrap"
               title="Panduan Navigasi & Penggunaan Web App"
             >
               <Compass className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-              <span className="hidden lg:inline">Panduan</span>
+              <span className={isReader ? 'hidden 2xl:inline' : 'hidden lg:inline'}>Panduan</span>
             </button>
           )}
 
@@ -155,11 +154,11 @@ export const TopBar: React.FC<Props> = ({
             <button
               type="button"
               onClick={onOpenFeedback}
-              className="liquid-glass-pill flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold text-slate-800 cursor-pointer whitespace-nowrap"
+              className="liquid-glass-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold text-slate-800 cursor-pointer whitespace-nowrap"
               title="Hantar Maklum Balas ke Google Sheet & Telegram Cikgu Hafreez"
             >
               <MessageSquareQuote className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-              <span className="hidden md:inline">Maklum Balas</span>
+              <span className={isReader ? 'hidden 2xl:inline' : 'hidden md:inline'}>Maklum Balas</span>
             </button>
           )}
 
@@ -167,11 +166,11 @@ export const TopBar: React.FC<Props> = ({
             <button
               type="button"
               onClick={onOpenExamMode}
-              className="liquid-glass-pill-amber flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-black cursor-pointer select-none whitespace-nowrap"
+              className="liquid-glass-pill-amber flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-black cursor-pointer select-none whitespace-nowrap"
               title="Uji Kefahaman dalam Mod Peperiksaan (10 Soalan Rawak)"
             >
               <Trophy className="w-3.5 h-3.5 text-amber-100 shrink-0" />
-              <span className="hidden sm:inline">Exam Mode</span>
+              <span className={isReader ? 'hidden xl:inline' : 'hidden sm:inline'}>Exam Mode</span>
             </button>
           )}
 
@@ -179,10 +178,11 @@ export const TopBar: React.FC<Props> = ({
             href="https://simulasikimia.cikguhafreez.my/"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full liquid-glass-pill-sky text-white text-xs font-bold transition-all whitespace-nowrap"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full liquid-glass-pill-sky text-white text-xs font-bold transition-all whitespace-nowrap"
+            title="Buka Portal Simulasi Kimia Maya"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse shrink-0" />
-            <span className="hidden lg:inline">Simulasi Kimia</span>
+            <span className={isReader ? 'hidden xl:inline' : 'hidden lg:inline'}>Simulasi Kimia</span>
             <ExternalLink className="w-3 h-3 text-white/80 shrink-0" />
           </a>
 
@@ -191,7 +191,7 @@ export const TopBar: React.FC<Props> = ({
             <button
               type="button"
               onClick={onOpenAdminDashboard}
-              className="liquid-glass-pill-purple flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-black cursor-pointer whitespace-nowrap"
+              className="liquid-glass-pill-purple flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-black cursor-pointer whitespace-nowrap"
               title="Buka Panel Kawalan Pentadbir Cikgu Hafreez"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Eye,
   EyeOff,
@@ -8,6 +8,7 @@ import {
   Sparkles,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   BookOpen,
   FlaskConical
 } from 'lucide-react';
@@ -35,9 +36,18 @@ export const InteractiveReader: React.FC<Props> = ({
   onOpenSimulation,
 }) => {
   const [blurMode, setBlurMode] = useState(false);
+  const [mobileSubtopicMenuOpen, setMobileSubtopicMenuOpen] = useState(false);
+  const mainScrollRef = useRef<HTMLElement>(null);
 
   const activeSubtopic =
     chapter.subtopics.find((s) => s.id === activeSubtopicId) || chapter.subtopics[0];
+
+  useEffect(() => {
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    setMobileSubtopicMenuOpen(false);
+  }, [activeSubtopicId]);
 
   const currentIdx = chapter.subtopics.findIndex((s) => s.id === activeSubtopic.id);
   const prevSubtopic = currentIdx > 0 ? chapter.subtopics[currentIdx - 1] : null;
@@ -61,11 +71,84 @@ export const InteractiveReader: React.FC<Props> = ({
     : 'bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400';
 
   return (
-    <div className={`min-h-[calc(100vh-4rem)] max-w-7xl mx-auto px-3 sm:px-6 py-6 ${blurMode ? 'blur-active' : ''}`}>
-      {/* 3-Column Grid on Desktop / iPad */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Subtopic Navigator (3 Cols) */}
-        <aside className="lg:col-span-3 space-y-3 sticky top-20">
+    <div className={`min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] lg:overflow-hidden max-w-7xl mx-auto px-3 sm:px-6 pt-0 pb-6 lg:py-4 ${blurMode ? 'blur-active' : ''}`}>
+      {/* Smartphone/Tablet Sticky Compact Subtopic Mini-Bar (saves screen space while scrolling notes) */}
+      <div className="lg:hidden sticky top-16 z-30 -mx-3 px-3 py-1.5 bg-white/95 backdrop-blur-md border-b border-slate-200/80 mb-3 shadow-2xs">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <span
+              className={`text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-lg shrink-0 ${
+                isT4 ? 'bg-sky-600 text-white' : 'bg-indigo-600 text-white'
+              }`}
+            >
+              {activeSubtopic.code}
+            </span>
+            <span className="text-xs font-extrabold text-slate-900 truncate">
+              {activeSubtopic.title}
+            </span>
+            {isCompleted && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileSubtopicMenuOpen((v) => !v)}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 flex items-center gap-1 cursor-pointer transition-all border ${
+              isT4
+                ? 'bg-sky-50 text-sky-900 border-sky-200'
+                : 'bg-indigo-50 text-indigo-900 border-indigo-200'
+            }`}
+          >
+            <span>Topik ({chapter.subtopics.length})</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform ${
+                mobileSubtopicMenuOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        </div>
+
+        {/* Collapsible Subtopic Drawer on Mobile */}
+        {mobileSubtopicMenuOpen && (
+          <div className="mt-2 pt-2 border-t border-slate-100 max-h-56 overflow-y-auto space-y-1 animate-in fade-in duration-150">
+            {chapter.subtopics.map((sub) => {
+              const isSelected = sub.id === activeSubtopic.id;
+              const isDone = userProgress.completedSubtopics.includes(sub.id);
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectSubtopic(sub.id);
+                    setMobileSubtopicMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-2 cursor-pointer ${
+                    isSelected
+                      ? isT4
+                        ? 'bg-sky-600 text-white font-bold'
+                        : 'bg-indigo-600 text-white font-bold'
+                      : 'text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <span className="font-mono text-[10px] opacity-80 shrink-0">{sub.code}</span>
+                  <span className="flex-1 truncate">{sub.title}</span>
+                  {isDone && (
+                    <CheckCircle2
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        isSelected ? 'text-white' : 'text-emerald-500'
+                      }`}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* 3-Column Independent Scroll Grid on Desktop (lg+) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-full items-stretch">
+        {/* Left Column: Subtopic Navigator (Desktop independent scroll) */}
+        <aside className="hidden lg:block lg:col-span-3 lg:h-full lg:overflow-y-auto lg:pr-1 lg:pb-6">
           <div className={`rounded-3xl p-4 shadow-sm transition-all ${
             isT4 ? 'liquid-glass-card-t4' : 'liquid-glass-card-t5'
           }`}>
@@ -90,7 +173,7 @@ export const InteractiveReader: React.FC<Props> = ({
               </span>
             </div>
 
-            <nav className="space-y-1 max-h-[70vh] overflow-y-auto pr-1">
+            <nav className="space-y-1">
               {chapter.subtopics.map((sub) => {
                 const isSelected = sub.id === activeSubtopic.id;
                 const isDone = userProgress.completedSubtopics.includes(sub.id);
@@ -135,36 +218,13 @@ export const InteractiveReader: React.FC<Props> = ({
           </div>
         </aside>
 
-        {/* Center Column: Note Canvas (6 Cols) */}
-        <main className="lg:col-span-6 space-y-6">
-          {/* Quick Subtopic Horizontal Carousel Pills (Mobile & Tablet friendly) */}
-          <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar scroll-smooth">
-            {chapter.subtopics.map((sub) => {
-              const isSelected = sub.id === activeSubtopic.id;
-              const isDone = userProgress.completedSubtopics.includes(sub.id);
-              return (
-                <button
-                  key={sub.id}
-                  onClick={() => onSelectSubtopic(sub.id)}
-                  className={`px-3.5 py-2 rounded-2xl text-xs font-bold shrink-0 transition-all duration-200 flex items-center gap-2 cursor-pointer ${
-                    isSelected
-                      ? isT4
-                        ? 'liquid-glass-btn-t4 text-white shadow-md'
-                        : 'liquid-glass-btn-t5 text-white shadow-md'
-                      : isT4
-                        ? 'liquid-glass-pill-t4 text-sky-900 hover:bg-sky-100/80'
-                        : 'liquid-glass-pill-t5 text-indigo-950 hover:bg-indigo-100/80'
-                  }`}
-                >
-                  <span className="font-mono text-[10px] opacity-80">{sub.code}</span>
-                  <span className="max-w-[140px] truncate">{sub.title}</span>
-                  {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
-                </button>
-              );
-            })}
-          </div>
+        {/* Center Column: Note Canvas (Desktop independent scroll) */}
+        <main
+          ref={mainScrollRef}
+          className="lg:col-span-6 lg:h-full lg:overflow-y-auto lg:pr-2 space-y-5 lg:pb-8"
+        >
           {/* Subtopic Header & Mod Hafalan (Blur Mode) Toggle - Soft Grey Aesthetic */}
-          <div className="bg-gradient-to-br from-slate-100/95 via-slate-50/90 to-slate-100/80 backdrop-blur-md rounded-3xl p-6 border border-slate-200/90 shadow-xs space-y-4">
+          <div className="bg-gradient-to-br from-slate-100/95 via-slate-50/90 to-slate-100/80 backdrop-blur-md rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-xs space-y-3 sm:space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-slate-200/90 border border-slate-300 text-slate-700 shadow-2xs">
@@ -385,8 +445,8 @@ export const InteractiveReader: React.FC<Props> = ({
           </div>
         </main>
 
-        {/* Right Column: Ecosystem & Self-Assessment (3 Cols) */}
-        <aside className="lg:col-span-3 space-y-5 sticky top-20">
+        {/* Right Column: Ecosystem & Self-Assessment (Desktop independent scroll) */}
+        <aside className="lg:col-span-3 lg:h-full lg:overflow-y-auto lg:pr-1 space-y-4 lg:pb-8">
           {/* Ecosystem Integration Card: "Uji dalam Simulasi" (Direct Simulation Deep-Link) */}
           {activeSubtopic.simulationRef && (
             <div className="apple-glass-card rounded-3xl p-5 border border-sky-300/80 bg-gradient-to-br from-sky-50 via-white to-indigo-50/40 space-y-3.5 shadow-md shadow-sky-500/10 relative overflow-hidden group">

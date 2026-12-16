@@ -406,43 +406,45 @@ export const App: React.FC = () => {
         )}
       </div>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200/80 bg-white/70 backdrop-blur-md py-6 mt-12 text-center text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 space-y-2">
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs font-semibold text-slate-700">
-            <button
-              type="button"
-              onClick={() => setFeedbackModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-pill text-indigo-700 hover:text-indigo-900 font-bold cursor-pointer"
-            >
-              <MessageSquareQuote className="w-3.5 h-3.5" /> Borang Maklum Balas
-            </button>
-            <span>•</span>
-            <a href="https://simulasikimia.cikguhafreez.my/" target="_blank" rel="noopener noreferrer" className="hover:text-sky-600 transition-colors">
-              Simulasi Kimia Maya
-            </a>
-            <span>•</span>
-            <a href="https://erph-pintar.cikguhafreez.my/" target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 transition-colors">
-              eRPH Pintar STEM
-            </a>
-            <span>•</span>
-            <a href="https://t.me/amierulhafreez" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#0088cc] hover:underline font-bold">
-              <Send className="w-3.5 h-3.5" /> Telegram Cikgu Hafreez
-            </a>
-            <span>•</span>
-            <a href="https://wa.me/amierulhafreez" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#25D366] hover:underline font-bold">
-              <MessageCircle className="w-3.5 h-3.5" /> WhatsApp Cikgu Hafreez
-            </a>
-            <span>•</span>
-            <a href="https://cikguhafreez.my/" target="_blank" rel="noopener noreferrer" className="hover:text-sky-600 transition-colors">
-              Portal Rasmi Cikgu Hafreez
-            </a>
+      {/* Footer (shown on Dashboard so Reader stays a clean full-height 3-pane workspace) */}
+      {currentView === 'dashboard' && (
+        <footer className="border-t border-slate-200/80 bg-white/70 backdrop-blur-md py-6 mt-12 text-center text-xs text-slate-500">
+          <div className="max-w-7xl mx-auto px-4 space-y-2">
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-xs font-semibold text-slate-700">
+              <button
+                type="button"
+                onClick={() => setFeedbackModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-pill text-indigo-700 hover:text-indigo-900 font-bold cursor-pointer"
+              >
+                <MessageSquareQuote className="w-3.5 h-3.5" /> Borang Maklum Balas
+              </button>
+              <span>•</span>
+              <a href="https://simulasikimia.cikguhafreez.my/" target="_blank" rel="noopener noreferrer" className="hover:text-sky-600 transition-colors">
+                Simulasi Kimia Maya
+              </a>
+              <span>•</span>
+              <a href="https://erph-pintar.cikguhafreez.my/" target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 transition-colors">
+                eRPH Pintar STEM
+              </a>
+              <span>•</span>
+              <a href="https://t.me/amierulhafreez" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#0088cc] hover:underline font-bold">
+                <Send className="w-3.5 h-3.5" /> Telegram Cikgu Hafreez
+              </a>
+              <span>•</span>
+              <a href="https://wa.me/amierulhafreez" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#25D366] hover:underline font-bold">
+                <MessageCircle className="w-3.5 h-3.5" /> WhatsApp Cikgu Hafreez
+              </a>
+              <span>•</span>
+              <a href="https://cikguhafreez.my/" target="_blank" rel="noopener noreferrer" className="hover:text-sky-600 transition-colors">
+                Portal Rasmi Cikgu Hafreez
+              </a>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Nota Kimia SPM KSSM (by Cikgu Hafreez) • Disesuaikan 100% Mengikut DSKP & Skema Pemarkahan SPM
+            </p>
           </div>
-          <p className="text-[11px] text-slate-400">
-            Nota Kimia SPM KSSM (by Cikgu Hafreez) • Disesuaikan 100% Mengikut DSKP & Skema Pemarkahan SPM
-          </p>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       {/* Google Login Modal (triggered on demand when accessing free/locked chapters, exam mode, or profile) */}
       <GoogleLoginModal
